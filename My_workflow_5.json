@@ -1,0 +1,256 @@
+{
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7517b716-1fb3-42cc-8027-c558991256db",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50ebcc7e-7661-4a4e-a020-a5390482abc7",
+              "name": "mensaje_cliente",
+              "value": "Buenas tardes, me llamo Laura Méndez, escribo de la clínica DentalCare. Queremos cotizar un bot para agendar citas por WhatsApp para unos 300 pacientes al mes. Mi correo es laura@dentalcare.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "id": "7f0fd4ff-c1e0-4e70-ac4b-1987223d0a5b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres un sistema de extracción de datos para un CRM comercial.\nAnaliza el siguiente mensaje de un prospecto y extrae únicamente la información solicitada en formato JSON estricto, sin texto adicional ni bloques de código markdown.\n\nSi algún dato no aparece en el mensaje, coloca \"No especificado\".\n\nCampos requeridos:\n- nombre_cliente\n- empresa\n- necesidad_principal\n- volumen_estimado\n- correo_electronico\n- nivel_urgencia (Bajo, Medio o Alto según el tono)\n\nMensaje del prospecto:\n{{ $json.mensaje_cliente }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        440,
+        0
+      ],
+      "id": "fef49198-413f-4183-a81c-2d7f1cee2a3c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        540,
+        220
+      ],
+      "id": "f2ec6445-a806-4a3c-b8cc-8786cd564169",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ozQrWWORVPCXg3rJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tomamos el texto que devolvió Gemini\nlet rawText = $input.first().json.text;\n\n// Limpiamos posibles comillas de markdown (```json ... ```) por seguridad\nrawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();\n\n// Convertimos el texto en variables reales de n8n\nconst datos = JSON.parse(rawText);\n\nreturn [{ json: datos }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "31d890f2-1317-479b-b071-0632e00ee12a",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1VTFgCViu3efRD7ChB5FFcrH3wsk0DPIst8p5txXFW80",
+          "mode": "list",
+          "cachedResultName": "CRM Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VTFgCViu3efRD7ChB5FFcrH3wsk0DPIst8p5txXFW80/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VTFgCViu3efRD7ChB5FFcrH3wsk0DPIst8p5txXFW80/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "correo_electronico"
+          ],
+          "schema": [
+            {
+              "id": "nombre_cliente",
+              "displayName": "nombre_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "empresa",
+              "displayName": "empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "necesidad_principal",
+              "displayName": "necesidad_principal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "volumen_estimado",
+              "displayName": "volumen_estimado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "correo_electronico",
+              "displayName": "correo_electronico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nivel_urgencia",
+              "displayName": "nivel_urgencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1020,
+        0
+      ],
+      "id": "e594fd4f-e694-4113-a58a-c8c3a0525ff2",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "reJfGHuesDFBeuiQ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fd271412-c1cf-4f17-81f7-f21df58a6ef7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2bbf2b279fb4c363bbfb3148bf037948f71ad39dd31a4d9e1aa1dfbbcb43b5e8"
+  },
+  "id": "ht0Zpoe5JNuKmc3O",
+  "tags": []
+}
